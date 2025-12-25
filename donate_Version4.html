@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Support Our Cause — Donate Now</title>
+  <meta name="description" content="Support our cause — secure donations via PayPal, bKash, or Nagad." />
+  <style>
+    :root{
+      --bg:#f7f7f7; --card:#fff; --accent:#0070ba; --muted:#666;
+      --radius:8px; --max-width:720px;
+    }
+    html,body{height:100%}
+    body{
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+      margin:0; min-height:100%; background:var(--bg); color:#111;
+      display:flex; align-items:center; justify-content:center; padding:32px;
+    }
+    .card{background:var(--card); border-radius:var(--radius);
+      box-shadow:0 6px 20px rgba(20,20,20,0.06); padding:28px;
+      width:100%; max-width:var(--max-width); text-align:center;
+    }
+    h1{margin:0 0 12px; font-size:1.6rem}
+    p.lead{margin:0 0 18px; color:var(--muted); max-width:60ch; margin-left:auto; margin-right:auto}
+    form{margin-top:18px}
+    .quick-buttons{display:flex; gap:10px; justify-content:center; margin:12px 0; flex-wrap:wrap}
+    .quick-buttons button{
+      background:var(--accent); color:white; border:none; padding:10px 14px;
+      border-radius:6px; cursor:pointer; font-weight:600;
+    }
+    .quick-buttons button[data-method="bkash"]{background:#e60000}
+    .quick-buttons button[data-method="nagad"]{background:#ff6b00}
+    .custom-amount{display:flex; gap:8px; justify-content:center; align-items:center; margin-top:10px; flex-wrap:wrap}
+    input[type="number"], input[type="text"]{
+      width:160px; padding:10px; border:1px solid #ddd; border-radius:6px; font-size:1rem;
+    }
+    .submit-row{margin-top:18px}
+    .pay-btn{background:transparent; border:none; cursor:pointer}
+    .note{margin-top:14px; color:var(--muted); font-size:0.95rem}
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.45); z-index:1000}
+    .modal[open]{display:flex}
+    .modal-card{background:white; padding:18px; border-radius:8px; max-width:520px; width:95%; text-align:left}
+    .modal-card h2{margin:0 0 8px}
+    .modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:12px}
+    .btn {padding:8px 12px; border-radius:6px; border:none; cursor:pointer}
+    .btn-primary{Background:var(--accent); color:white}
+    .btn-secondary{background:#eee}
+    label{display:block; font-size:0.9rem; margin-bottom:6px}
+    .field{margin-top:8px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Thank you for your support</h1>
+    <p class="lead">Your donation helps us <strong>[describe your cause here]</strong>. Choose PayPal, bKash, or Nagad. All donations are secure — follow the instructions for each method.</p>
+
+    <form id="donateForm" action="https://www.paypal.com/donate" method="post" target="_top" aria-labelledby="donate-heading" novalidate>
+      <!-- PayPal fields -->
+      <input type="hidden" name="cmd" value="_donations">
+      <input type="hidden" name="business" value="yourpaypalemail@example.com">
+      <input type="hidden" name="item_name" value="Donation to Our Cause">
+      <input type="hidden" name="currency_code" value="USD">
+
+      <div class="quick-buttons" role="group" aria-label="Payment methods and suggested amounts">
+        <!-- PayPal suggested amounts -->
+        <button type="button" data-method="paypal" data-amount="10.00">$10 — PayPal</button>
+        <button type="button" data-method="paypal" data-amount="25.00">$25 — PayPal</button>
+
+        <!-- bKash and Nagad quick buttons (these open mobile-payment instructions) -->
+        <button type="button" data-method="bkash" data-amount="150.00">৳150 — bKash</button>
+        <button type="button" data-method="nagad" data-amount="100.00">৳100 — Nagad</button>
+      </div>
+
+      <div class="custom-amount" aria-hidden="false">
+        <label for="amount" class="sr-only">Enter amount</label>
+        <input id="amount" name="amount" type="number" min="1" step="0.01" placeholder="Enter custom amount (USD/BDT)" aria-label="Enter custom amount" required>
+
+        <div class="submit-row">
+          <!-- PayPal image button — used only when PayPal chosen -->
+          <button id="paypalSubmit" class="pay-btn" type="submit" aria-label="Donate with PayPal">
+            <img src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif" alt="Donate with PayPal">
+          </button>
+        </div>
+      </div>
+
+      <p class="note">Select PayPal to go directly to PayPal. For bKash or Nagad, follow the mobile instructions — you'll be asked to enter a transaction ID so we can reconcile your donation.</p>
+    </form>
+
+    <p class="note" style="font-size:0.9rem;">Questions? Contact <a href="mailto:yourpaypalemail@example.com">yourpaypalemail@example.com</a></p>
+  </main>
+
+  <!-- Modal for mobile payment instructions (bKash / Nagad) -->
+  <div id="mobileModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card" role="document">
+      <h2 id="modalTitle">Mobile Payment</h2>
+      <p id="modalDesc" style="color:var(--muted); margin:0 0 8px">Follow the steps to pay using your mobile wallet, then paste the transaction ID below so we can confirm receipt.</p>
+
+      <div id="mobileInstructions" style="font-size:0.95rem; line-height:1.4; margin-bottom:8px"></div>
+
+      <form id="mobileForm">
+        <input type="hidden" id="mobileMethod" name="method" value="">
+        <div class="field">
+          <label for="payerName">Your name</label>
+          <input id="payerName" name="payerName" type="text" placeholder="Full name" required>
+        </div>
+
+        <div class="field">
+          <label for="mobileAmount">Amount (currency will depend on method)</label>
+          <input id="mobileAmount" name="mobileAmount" type="number" min="1" step="0.01" required>
+        </div>
+
+        <div class="field">
+          <label for="txId">Transaction ID / Reference</label>
+          <input id="txId" name="txId" type="text" placeholder="e.g., TRX12345ABC" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelMobile" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="confirmMobile" class="btn btn-primary">Submit donation info</button>
+        </div>
+      </form>
+
+      <p style="margin-top:10px; color:var(--muted); font-size:0.9rem">
+        Note: This demo client does not process mobile payments. Replace the client-side handler to POST to your server endpoint which will verify the transaction with the mobile wallet provider (recommended). See comments in the code.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // --- Configuration: replace with your real merchant numbers and backend endpoint ---
+      const CONFIG = {
+        bkash: {
+          displayName: 'bKash (Send money to merchant)',
+          // Receiving mobile wallet donation phone number provided by repository owner
+          merchantNumber: '01882447111',
+          currency: 'BDT',
+          // If you have a backend endpoint to verify/accept mobile donations, set it here:
+          backendEndpoint: '/donate/mobile' // <-- replace with your real server endpoint (POST)
+        },
+        nagad: {
+          displayName: 'Nagad (Send money to merchant)',
+          merchantNumber: '01882447111',
+          currency: 'BDT',
+          backendEndpoint: '/donate/mobile' // <-- replace
+        },
+        paypal: {
+          currency: 'USD'
+        }
+      };
+      // -------------------------------------------------------------------------------
+
+      const form = document.getElementById('donateForm');
+      const amountInput = document.getElementById('amount');
+      const quickButtons = document.querySelectorAll('.quick-buttons button');
+      const paypalSubmit = document.getElementById('paypalSubmit');
+
+      const mobileModal = document.getElementById('mobileModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const mobileInstructions = document.getElementById('mobileInstructions');
+      const mobileForm = document.getElementById('mobileForm');
+      const mobileMethodInput = document.getElementById('mobileMethod');
+      const payerName = document.getElementById('payerName');
+      const mobileAmount = document.getElementById('mobileAmount');
+      const txId = document.getElementById('txId');
+      const cancelMobile = document.getElementById('cancelMobile');
+
+      // When user clicks a quick button:
+      quickButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const method = btn.getAttribute('data-method');
+          const amt = btn.getAttribute('data-amount');
+
+          if (method === 'paypal') {
+            // populate PayPal amount (PayPal expects 'amount' field for direct amounts)
+            amountInput.value = amt;
+            // ensure PayPal fields use USD (as configured). If your business uses different currency adjust currency_code
+            // Submit using PayPal button (the form action is PayPal)
+            // Note: the PayPal donate button image is used as the submit control so user will be forwarded.
+            form.submit();
+            return;
+          }
+
+          // If method is mobile wallet (bkash or nagad) open modal with instructions
+          openMobileModal(method, amt);
+        });
+      });
+
+      // Basic validation for PayPal custom submit (if user fills amount and clicks PayPal image)
+      form.addEventListener('submit', (e) => {
+        // Only validate for PayPal flow: if a mobile modal is open or a mobile method in-progress, skip
+        // Here we guard amount > 0
+        const val = parseFloat(amountInput.value);
+        if (Number.isNaN(val) || val <= 0) {
+          e.preventDefault();
+          amountInput.focus();
+          alert('Please enter a valid donation amount (greater than 0).');
+        }
+      });
+
+      // Open mobile modal with tailored instructions
+      function openMobileModal(method, suggestedAmount) {
+        const cfg = CONFIG[method];
+        if (!cfg) return alert('Unsupported payment method.');
+
+        modalTitle.textContent = cfg.displayName;
+        mobileInstructions.innerHTML = `
+          <strong>Merchant number:</strong> ${cfg.merchantNumber || '[set merchant number in config]'}<br>
+          <strong>Currency:</strong> ${cfg.currency}<br><br>
+          <strong>Typical steps</strong>:
+          <ol>
+            <li>Open your ${method === 'bkash' ? 'bKash' : 'Nagad'} app or dial the service USSD.</li>
+            <li>Choose 'Send Money' or 'Merchant payment' and enter the merchant number above.</li>
+            <li>Enter the amount and confirm the transfer.</li>
+            <li>When you get the transaction reference (ID), paste it below with your name so we can verify and thank you.</li>
+          </ol>
+        `;
+        mobileMethodInput.value = method;
+        mobileAmount.value = suggestedAmount || '';
+        payerName.value = '';
+        txId.value = '';
+        mobileModal.setAttribute('open', '');
+        mobileModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeMobileModal() {
+        mobileModal.removeAttribute('open');
+        mobileModal.setAttribute('aria-hidden', 'true');
+      }
+
+      cancelMobile.addEventListener('click', (e) => {
+        e.preventDefault();
+        closeMobileModal();
+      });
+
+      // Handle mobile form submission
+      mobileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const method = mobileMethodInput.value;
+        const name = payerName.value.trim();
+        const amount = parseFloat(mobileAmount.value);
+        const reference = txId.value.trim();
+
+        if (!name || Number.isNaN(amount) || amount <= 0 || !reference) {
+          return alert('Please fill in your name, a valid amount, and the transaction/reference ID.');
+        }
+
+        // WARNING: this demo will not verify the transaction with bKash or Nagad.
+        // Recommended production flow:
+        // 1) Send the transaction reference + merchant info to your server (secure endpoint).
+        // 2) Server verifies the transaction with the mobile wallet provider API (server-to-server).
+        // 3) Server records the donation and optionally sends a confirmation email.
+        //
+        // This demo posts to a placeholder endpoint defined in CONFIG for the chosen method.
+        const endpoint = CONFIG[method] && CONFIG[method].backendEndpoint;
+        if (!endpoint) {
+          // No backend configured: just show the user a confirmation copy-paste message.
+          alert(`${CONFIG[method].displayName} donation recorded locally (demo).\n\nName: ${name}\nAmount: ${amount} ${CONFIG[method].currency}\nTransaction ID: ${reference}\n\nConfigure CONFIG.${method}.backendEndpoint to POST this data to your backend for real processing.`);
+          closeMobileModal();
+          return;
+        }
+
+        // POST to backendEndpoint (replace with real endpoint). The backend should verify the tx with provider APIs.
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              method,
+              name,
+              amount,
+              currency: CONFIG[method].currency,
+              transactionId: reference
+            })
+          });
+
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || res.statusText);
+          }
+
+          alert('Thank you — your donation info was submitted. We will verify and contact you if needed.');
+          closeMobileModal();
+        } catch (err) {
+          console.error(err);
+          alert('There was an error submitting your donation info: ' + (err.message || 'unknown error') + '\nPlease contact support.');
+        }
+      });
+
+      // Close modal when clicking outside the card
+      mobileModal.addEventListener('click', (e) => {
+        if (e.target === mobileModal) closeMobileModal();
+      });
+
+      // Accessibility: focus amount input on load
+      amountInput.focus();
+
+      // Expose config for quick editing via dev tools (optional)
+      window.__DONATION_CONFIG = CONFIG;
+    })();
+  </script>
+</body>
+</html>
